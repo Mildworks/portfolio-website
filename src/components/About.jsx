@@ -1,12 +1,14 @@
 const techStack = [
   { name: "HTML5", icon: "https://cdn.simpleicons.org/html5/white" },
-  { name: "CSS3", icon: "https://cdn.simpleicons.org/css/white" }, 
+  { name: "CSS3", icon: "https://cdn.simpleicons.org/css/white" },
   { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript/white" },
   { name: "Tailwind", icon: "https://cdn.simpleicons.org/tailwindcss/white" },
   { name: "React", icon: "https://cdn.simpleicons.org/react/white" },
-  { name: "Node.js", icon: "https://cdn.simpleicons.org/nodedotjs/white", learning: true },
-  { name: "Express", icon: "https://cdn.simpleicons.org/express/white", learning: true },
-  { name: "PostgreSQL", icon: "https://cdn.simpleicons.org/postgresql/white", learning: true },
+  { name: "Node.js", icon: "https://cdn.simpleicons.org/nodedotjs/white" },
+  { name: "Express", icon: "https://cdn.simpleicons.org/express/white" },
+  { name: "PostgreSQL", icon: "https://cdn.simpleicons.org/postgresql/white" },
+  { name: "Python", icon: "https://cdn.simpleicons.org/python/white", learning: true },
+  { name: "Django", icon: "https://cdn.simpleicons.org/django/white", learning: true },
 ];
 
 const tools = [
@@ -14,6 +16,7 @@ const tools = [
   { name: "VSCODE", icon: "https://api.iconify.design/devicon:vscode.svg?color=%23ffffff" },
   { name: "NPM", icon: "https://cdn.simpleicons.org/npm/white" },
   { name: "VITE", icon: "https://cdn.simpleicons.org/vite/white" },
+  { name: "LINUX", icon: "https://cdn.simpleicons.org/linux/white" },
   { name: "CLAUDE", icon: "https://cdn.simpleicons.org/claude/white" },
 ];
 
@@ -27,7 +30,6 @@ export default function About() {
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(transparent_50%,rgba(255,255,255,0.02)_50%)] bg-[length:100%_4px]" />
 
       <div className="relative max-w-5xl mx-auto px-6">
-        
         {/* Header */}
         <div className="mb-12">
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
@@ -40,8 +42,7 @@ export default function About() {
         </div>
 
         <div className="grid lg:grid-cols-12 gap-12">
-          
-          {/* About Description */}
+          {/* Description */}
           <div className="lg:col-span-7 space-y-8">
             <div className="text-gray-300 leading-relaxed space-y-6 text-sm sm:text-base">
               <p>
@@ -58,11 +59,11 @@ export default function About() {
               </p>
               <p>
                 <span className="text-green-500 mr-2">&gt;</span>
-                Right now I’m learning backend basics with Node.js, Express, and PostgreSQL.
+                Right now I’m learning backend basics with Python and Django.
               </p>
             </div>
-            
-            {/* Quick Info */}
+
+            {/* Quick info */}
             <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-800">
               <div>
                 <span className="block text-xs text-gray-500 mb-1">Location</span>
@@ -75,46 +76,36 @@ export default function About() {
             </div>
           </div>
 
-          {/* Tech Stack & Tools */}
+          {/* Tech stack and tools */}
           <div className="lg:col-span-5">
             <div className="bg-black border border-gray-800 rounded-lg p-6">
-              
-              {/* Card Header */}
+              {/* Card header */}
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
                 <span className="text-sm font-bold text-white">system_specs.sys</span>
                 <span className="text-xs text-gray-500">[ {techStack.length} loaded ]</span>
               </div>
 
-              {/* Skill List */}
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-8">
+              {/* Skill list */}
+              <div className="grid grid-cols-2 grid-rows-5 grid-flow-col gap-2 sm:gap-3">
                 {techStack.map((tech) => (
-                  <div 
-                    key={tech.name} 
-                    className="flex items-center justify-between p-2 border border-gray-800 rounded bg-gray-900/30 hover:border-gray-600 transition-colors"
+                  <div
+                    key={tech.name}
+                    className={`flex items-center gap-2 p-2 border rounded transition-colors ${
+                      tech.learning
+                        ? "border-yellow-500/50 bg-yellow-500/10 hover:border-yellow-500"
+                        : "border-gray-800 bg-gray-900/30 hover:border-white"
+                    }`}
                   >
-                    <div className="flex items-center gap-2 truncate pr-1">
-                      {/* Icon */}
-                      <img 
-                        src={tech.icon} 
-                        alt={tech.name} 
-                        className={`w-3.5 h-3.5 shrink-0 ${tech.learning ? 'opacity-50' : 'opacity-80'}`} 
-                      />
-                      <span className={`text-[11px] truncate ${tech.learning ? 'text-gray-400' : 'text-gray-200'}`}>
-                        {tech.name}
-                      </span>
-                    </div>
-                    
-                    {/* Status Badge */}
+                    <img src={tech.icon} alt="" className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                    <span className="text-[11px] text-gray-200 truncate">{tech.name}</span>
                     {tech.learning && (
-                      <span className="text-[8px] font-bold text-yellow-500/90 border border-yellow-500/30 bg-yellow-500/10 px-1 py-0.5 rounded tracking-wider shrink-0 ml-1">
-                        LEARNING
-                      </span>
+                      <span className="ml-auto shrink-0 text-[8px] font-bold text-yellow-500">LEARNING</span>
                     )}
                   </div>
                 ))}
               </div>
 
-              {/* Tools List */}
+              {/* Tools list */}
               <div className="mt-8 pt-6 border-t border-gray-800">
                 <div className="text-xs font-bold text-white mb-3">TOOLS & WORKFLOW</div>
                 <div className="flex flex-wrap gap-2">
@@ -123,20 +114,14 @@ export default function About() {
                       key={t.name}
                       className="flex items-center gap-1.5 px-2 py-1 text-[10px] text-gray-400 border border-gray-700 rounded hover:text-white hover:border-gray-500 transition-colors"
                     >
-                      <img 
-                        src={t.icon} 
-                        alt={t.name} 
-                        className="w-3 h-3 opacity-70" 
-                      />
+                      <img src={t.icon} alt={t.name} className="w-3 h-3 opacity-70" />
                       {t.name}
                     </span>
                   ))}
                 </div>
               </div>
-
             </div>
           </div>
-
         </div>
       </div>
     </section>

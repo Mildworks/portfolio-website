@@ -4,11 +4,7 @@ import imgExpense from "../assets/Expense Tracker2.png";
 import imgTundra from "../assets/tundra-marketplaceSS.png";
 import imgRanjana from "../assets/Ranjana.png";
 
-/*
-  Cara menambah screenshot di halaman detail:
-  isi array "screenshots" dengan gambar hasil import.
-  Kalau kosong, halaman detail memakai "image" sebagai satu-satunya gambar.
-*/
+// Project data
 const projects = [
   {
     index: "01",
@@ -114,6 +110,8 @@ const projects = [
 
 
 const crtStyles = `
+.cmd-load{animation:cmd-load .7s steps(20,end) both}
+@keyframes cmd-load{from{width:0}to{width:100%}}
 .crt-lines{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
   background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.35) 3px,rgba(0,0,0,0) 4px);
   mix-blend-mode:multiply}
@@ -226,7 +224,7 @@ function DetailModal({ project, onClose }) {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-black border border-gray-700 rounded-lg font-mono"
       >
-        {/* Title bar */}
+        {/* Modal title bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-gray-900 border-b border-gray-700">
           <span className="text-xs text-gray-400 truncate">
             C:\Users\Gema\projects\{project.title}
@@ -243,7 +241,7 @@ function DetailModal({ project, onClose }) {
         </div>
 
         <div className="p-6 sm:p-8">
-          {/* Gallery */}
+          {/* Image gallery */}
           <div className="border border-gray-800 rounded-lg overflow-hidden">
             <Thumb
               src={shots[active]}
@@ -284,7 +282,7 @@ function DetailModal({ project, onClose }) {
             <WebsiteButton link={project.link} />
           </div>
 
-          {/* Specs */}
+          {/* Project specs */}
           <div className="mt-8">
             <h4 className="text-xs text-gray-500 mb-3">specs</h4>
             <dl className="grid grid-cols-1 sm:grid-cols-2 border border-gray-800 rounded-lg divide-y sm:divide-y-0 divide-gray-800 text-sm">
@@ -339,98 +337,249 @@ function DetailModal({ project, onClose }) {
   );
 }
 
-export default function Showcase() {
-  const [selected, setSelected] = useState(null);
+// Typing effect
+function TypedCommand({ text }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setCount((c) => Math.min(c + 1, text.length)), 35);
+    return () => clearInterval(id);
+  }, [text]);
 
   return (
-    <section
-      id="work"
-      className="relative bg-black py-24 border-t border-gray-800 font-mono"
-    >
-      <style>{crtStyles}</style>
+    <p className="text-xs text-gray-500 break-all">
+      C:\Users\Gema\projects&gt; <span className="text-green-400">{text.slice(0, count)}</span>
+      <span className="text-green-400 animate-pulse">█</span>
+    </p>
+  );
+}
 
-      {/* CRT scanlines */}
+export default function Showcase() {
+  const [selected, setSelected] = useState(null);
+  const [active, setActive] = useState(0);
+  const [command, setCommand] = useState("");
+  const [message, setMessage] = useState('Ketik "help" untuk melihat perintah.');
+  const [touchX, setTouchX] = useState(null);
+  const total = projects.length;
+  const current = projects[active];
+
+  const go = (i) => setActive((i + total) % total);
+
+  // Terminal commands
+  const run = (raw) => {
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    setCommand("");
+    setMessage(`> ${cmd}`);
+    const num = Number(cmd);
+    if (Number.isInteger(num) && num >= 1 && num <= total) go(num - 1);
+    else if (cmd === "next") go(active + 1);
+    else if (cmd === "prev") go(active - 1);
+    else if (cmd === "detail") setSelected(current);
+    else if (cmd === "open" && current.link) window.open(current.link, "_blank", "noopener,noreferrer");
+    else if (cmd === "help") setMessage(`Perintah: 1-${total}, next, prev, open, detail, help`);
+    else setMessage(`'${cmd}' tidak dikenali. Ketik "help".`);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight") go(active + 1);
+    if (e.key === "ArrowLeft") go(active - 1);
+  };
+
+  const onTouchEnd = (e) => {
+    if (touchX === null) return;
+    const diff = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(diff) > 50) go(diff < 0 ? active + 1 : active - 1);
+    setTouchX(null);
+  };
+
+  const chip =
+    "px-3 py-1.5 text-[11px] text-gray-300 border border-gray-700 hover:bg-white hover:text-black transition-colors";
+
+  return (
+    <section id="work" className="relative bg-black py-24 border-t border-gray-800 font-mono">
+      <style>{crtStyles}</style>
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(transparent_50%,rgba(255,255,255,0.02)_50%)] bg-[length:100%_4px]" />
 
       <div className="relative max-w-5xl mx-auto px-6">
-        {/* Header */}
-        <div className="mb-16">
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-            <span>C:\Users\Gema&gt;</span>
-            <span className="text-white">dir projects/</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mt-4 tracking-tight">
-            Selected Work
-          </h2>
-          <p className="text-gray-400 mt-2 text-sm max-w-lg">
-            A few things I've built. Bold interfaces, clean code, and zero fluff.
-          </p>
+        <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+          <span>C:\Users\Gema&gt;</span>
+          <span className="text-white">dir projects/</span>
         </div>
+        <h2 className="text-2xl sm:text-3xl font-bold text-white mt-4 mb-2 tracking-tight">Selected Work</h2>
+        <p className="text-gray-400 text-sm mb-8">
+          A few things I've built. Bold interfaces, clean code, and zero fluff.
+        </p>
 
-        {/* Project rows: gambar bergantian kiri dan kanan */}
-        <div className="space-y-20">
-          {projects.map((p, i) => (
-            <article
-              key={p.index}
-              className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center"
-            >
-              {/* Image */}
-              <button
-                type="button"
-                onClick={() => setSelected(p)}
-                aria-label={`Open detail ${p.title}`}
-                className={`crt group relative md:col-span-7 border border-gray-800 rounded-lg overflow-hidden hover:border-gray-500 transition-colors ${
-                  i % 2 === 1 ? "md:order-2" : ""
-                }`}
-              >
-                <Thumb
-                  src={p.image}
-                  alt={p.title}
-                  className="crt-img block w-full h-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-                />
-                <span aria-hidden="true" className="crt-lines" />
-                <span aria-hidden="true" className="crt-bar" />
-              </button>
+        {/* CMD window */}
+        <div
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          className="border border-gray-600 bg-black focus:outline-none focus-visible:border-green-500"
+        >
+          <div className="flex items-center justify-between bg-gray-200 text-black text-xs pl-3">
+            <span className="truncate">C:\Windows\System32\cmd.exe - {current.title}</span>
+            <span aria-hidden="true" className="flex shrink-0">
+              <span className="px-3 py-1.5">_</span>
+              <span className="px-3 py-1.5">□</span>
+              <span className="px-3 py-1.5">×</span>
+            </span>
+          </div>
 
-              {/* Content */}
-              <div className={`md:col-span-5 ${i % 2 === 1 ? "md:order-1" : ""}`}>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs text-gray-500 font-bold">[{p.index}]</span>
-                  <StatusBadge status={p.status} />
-                </div>
-
-                <h3 className="text-xl font-bold text-white mb-3">{p.title}</h3>
-                <p className="text-sm text-gray-400 leading-relaxed mb-5">{p.desc}</p>
-
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {p.stack.map((s) => (
-                    <span
-                      key={s}
-                      className="px-2 py-1 text-[10px] font-medium text-gray-400 bg-gray-900 rounded border border-gray-800"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-gray-800">
-                  <WebsiteButton link={p.link} />
+          <div className="md:flex">
+            {/* Project list */}
+            <nav className="md:w-60 shrink-0 border-b md:border-b-0 md:border-r border-gray-800 p-3">
+              <p className="text-xs text-gray-500 mb-3">Directory of \projects</p>
+              <div className="hidden md:flex md:flex-col overflow-x-auto gap-1">
+                {projects.map((p, i) => (
+                  <button
+                    key={p.index}
+                    type="button"
+                    onClick={() => go(i)}
+                    aria-current={i === active}
+                    className={`shrink-0 text-left px-3 py-3 md:px-2 md:py-2 text-xs border md:border-0 ${
+                      i === active
+                        ? "bg-white border-white text-black font-bold"
+                        : "border-gray-700 text-gray-300 md:text-gray-400 hover:bg-gray-900 hover:text-white"
+                    }`}
+                  >
+                    {i === active ? "> " : "  "}
+                    {p.title}
+                    <span className="md:hidden float-right">[{p.index}]</span>
+                  </button>
+                ))}
+              </div>
+              <div className="md:hidden">
+                <div className="flex items-stretch gap-2">
                   <button
                     type="button"
-                    onClick={() => setSelected(p)}
-                    className="px-4 py-2 text-xs font-bold text-white border border-gray-600 rounded hover:border-white hover:bg-gray-900 transition-colors"
+                    onClick={() => go(active - 1)}
+                    aria-label="Previous project"
+                    className="w-12 h-12 shrink-0 border border-gray-600 text-white text-lg active:bg-white active:text-black"
                   >
-                    view detail
+                    &lt;
                   </button>
-                  <span className="ml-auto text-xs text-gray-600">{p.year}</span>
+                  <div className="flex-1 min-w-0 flex flex-col items-center justify-center bg-white text-black">
+                    <span className="max-w-full truncate px-2 text-xs font-bold">{current.title}</span>
+                    <span className="text-[10px]">
+                      {active + 1} / {total}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => go(active + 1)}
+                    aria-label="Next project"
+                    className="w-12 h-12 shrink-0 border border-gray-600 text-white text-lg active:bg-white active:text-black"
+                  >
+                    &gt;
+                  </button>
+                </div>
+                <div className="flex gap-2 mt-1">
+                  {projects.map((p, i) => (
+                    <button
+                      key={p.index}
+                      type="button"
+                      onClick={() => go(i)}
+                      aria-label={`Show ${p.title}`}
+                      className="flex-1 py-2"
+                    >
+                      <span className={`block h-1 ${i === active ? "bg-green-500" : "bg-gray-700"}`} />
+                    </button>
+                  ))}
                 </div>
               </div>
-            </article>
-          ))}
+              <p className="hidden md:block text-xs text-gray-600 mt-4">{total} File(s)</p>
+            </nav>
+
+            <div className="flex-1 min-w-0">
+              <div className="px-4 pt-4">
+                <TypedCommand key={current.index} text={`start ${current.title}`} />
+                <div className="h-1 bg-gray-900 mt-2">
+                  <div key={current.index} className="cmd-load h-full bg-green-500" />
+                </div>
+              </div>
+
+              {/* Project slider */}
+              <div
+                className="overflow-hidden touch-pan-y"
+                onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+                onTouchEnd={onTouchEnd}
+              >
+                <div
+                  className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
+                  style={{ transform: `translateX(-${active * 100}%)` }}
+                >
+                  {projects.map((p, i) => (
+                    <article
+                      key={p.index}
+                      className={`w-full shrink-0 min-w-0 p-4 transition-[visibility] duration-500 ${
+                        i === active ? "visible" : "invisible"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelected(p)}
+                        aria-label={`Open detail ${p.title}`}
+                        className="crt relative block w-full aspect-[16/9] overflow-hidden border border-gray-800 hover:border-green-500"
+                      >
+                        <Thumb src={p.image} alt={p.title} className="crt-img block w-full h-full object-cover object-top" />
+                        <span aria-hidden="true" className="crt-lines" />
+                        <span aria-hidden="true" className="crt-bar" />
+                      </button>
+
+                      <div className="mt-4 flex items-center justify-between gap-3">
+                        <h3 className="text-lg font-bold text-white break-all">{p.title}</h3>
+                        <StatusBadge status={p.status} />
+                      </div>
+                      <p className="text-sm text-gray-400 leading-relaxed mt-2">{p.desc}</p>
+                      <p className="text-xs text-gray-500 mt-3">
+                        STACK = {p.stack.join("; ")}
+                        <br />
+                        YEAR&nbsp; = {p.year}
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <WebsiteButton link={p.link} />
+                        <button type="button" onClick={() => setSelected(p)} className={chip}>
+                          view detail
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Command input */}
+          <div className="border-t border-gray-800 p-3">
+            <p className="text-xs text-gray-500 mb-2" aria-live="polite">{message}</p>
+            <label className="flex items-center gap-2 text-xs text-gray-400">
+              <span>C:\&gt;</span>
+              <input
+                value={command}
+                onChange={(e) => setCommand(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && run(command)}
+                placeholder="ketik perintah, lalu Enter"
+                spellCheck={false}
+                autoCapitalize="none"
+                className="flex-1 min-w-0 bg-transparent text-white outline-none border-b border-gray-800 focus:border-green-500 py-1"
+              />
+            </label>
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              {["prev", "next", "open", "detail", "help"].map((c) => (
+                <button key={c} type="button" onClick={() => run(c)} className={chip}>
+                  {c}
+                </button>
+              ))}
+              <span className="ml-auto text-xs text-gray-600">
+                [{active + 1}/{total}]
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* GitHub Link */}
-        <div className="mt-20 flex justify-center">
+        <div className="mt-12 flex justify-center">
           <a
             href="https://github.com/Mildworks"
             target="_blank"
@@ -442,9 +591,7 @@ export default function Showcase() {
         </div>
       </div>
 
-      {selected && (
-        <DetailModal project={selected} onClose={() => setSelected(null)} />
-      )}
+      {selected && <DetailModal project={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }
