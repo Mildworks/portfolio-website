@@ -357,32 +357,14 @@ function TypedCommand({ text }) {
 export default function Showcase() {
   const [selected, setSelected] = useState(null);
   const [active, setActive] = useState(0);
-  const [command, setCommand] = useState("");
-  const [message, setMessage] = useState('Ketik "help" untuk melihat perintah.');
+  const [showHelp, setShowHelp] = useState(false);
   const [touchX, setTouchX] = useState(null);
   const total = projects.length;
   const current = projects[active];
 
   const go = (i) => setActive((i + total) % total);
 
-  // Terminal commands
-  const run = (raw) => {
-    const cmd = raw.trim().toLowerCase();
-    if (!cmd) return;
-    setCommand("");
-    setMessage(`> ${cmd}`);
-    const num = Number(cmd);
-    if (Number.isInteger(num) && num >= 1 && num <= total) go(num - 1);
-    else if (cmd === "next") go(active + 1);
-    else if (cmd === "prev") go(active - 1);
-    else if (cmd === "detail") setSelected(current);
-    else if (cmd === "open" && current.link) window.open(current.link, "_blank", "noopener,noreferrer");
-    else if (cmd === "help") setMessage(`Perintah: 1-${total}, next, prev, open, detail, help`);
-    else setMessage(`'${cmd}' tidak dikenali. Ketik "help".`);
-  };
-
   const onKeyDown = (e) => {
-    if (e.target.tagName === "INPUT") return;
     if (e.key === "ArrowRight") go(active + 1);
     if (e.key === "ArrowLeft") go(active - 1);
   };
@@ -551,31 +533,21 @@ export default function Showcase() {
             </div>
           </div>
 
-          {/* Command input */}
+          {/* Help */}
           <div className="border-t border-gray-800 p-3">
-            <p className="text-xs text-gray-500 mb-2" aria-live="polite">{message}</p>
-            <label className="flex items-center gap-2 text-xs text-gray-400">
-              <span>C:\&gt;</span>
-              <input
-                value={command}
-                onChange={(e) => setCommand(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && run(command)}
-                placeholder="ketik perintah, lalu Enter"
-                spellCheck={false}
-                autoCapitalize="none"
-                className="flex-1 min-w-0 bg-transparent text-white outline-none border-b border-gray-800 focus:border-green-500 py-1"
-              />
-            </label>
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-              {["prev", "next", "open", "detail", "help"].map((c) => (
-                <button key={c} type="button" onClick={() => run(c)} className={chip}>
-                  {c}
-                </button>
-              ))}
-              <span className="ml-auto text-xs text-gray-600">
+            <div className="flex items-center justify-between">
+              <button type="button" onClick={() => setShowHelp(!showHelp)} aria-expanded={showHelp} className={chip}>
+                help
+              </button>
+              <span className="text-xs text-gray-600">
                 [{active + 1}/{total}]
               </span>
             </div>
+            {showHelp && (
+              <p className="text-xs text-gray-400 leading-relaxed mt-3">
+                Pick a file or use the arrows to switch projects. Select the image or “view detail” to read more, or “view website” to open the live site.
+              </p>
+            )}
           </div>
         </div>
 
